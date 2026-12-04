@@ -162,3 +162,18 @@ dialog::backdrop {background:#10251ec2}
   .sheet-entry {break-inside:avoid;font-size:10pt}
   .sheet-group {overflow:visible}
 }
+
+/* Choices and answer reveals inside lesson recap cards */
+.recap-form {margin:12px 0}
+.recap-form fieldset {display:grid;gap:6px;border:0;padding:0;margin:0;min-width:0}
+.recap-form legend {margin-bottom:8px;font-size:14px;color:var(--quiet)}
+.recap-form label {display:flex;align-items:baseline;gap:10px;padding:8px 12px;border:1px solid var(--rule);border-radius:7px;line-height:1.5;font-size:15px;cursor:pointer}
+.recap-form label:has(:checked) {border-color:var(--green);background:#edf3e4}
+.recap-form input {flex:none;margin:0;accent-color:var(--green)}
+.recap-feedback {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.recap-feedback output {font-size:14px;color:var(--green)}
+.recap-question .solution {margin:13px 0}
+.recap-question .solution summary {font-size:14px}
+.recap-submit {display:none}
+.enhanced .recap-submit {display:inline-flex}
+@media print {.recap-feedback {display:none}}

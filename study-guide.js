@@ -4,8 +4,8 @@
   const all = (selector, root = document) => [...root.querySelectorAll(selector)];
   const modules = all('article.module');
   const sections = all('.module > section');
-  const lessons = sections.filter(section => !section.id.endsWith('test-review'));
-  const questions = all('details.qa');
+  const lessons = sections.filter(section => !section.hasAttribute('data-recap-index'));
+  const printableAnswers = all('details.qa, details.solution');
   const panel = $('#picker');
   const mobile = matchMedia('(max-width:900px)');
   const storageKey = 'csci301-final-study-v1';
@@ -23,12 +23,12 @@
     ]},
     m3: {name:'Trace a web move', file:'Sudoku · request flow', rows:[
       ['POST /sudoku/move', 'The browser submits row 1, column 3, and digit 4.'],
-      ['game.play(0, 2, 4)', 'The controller translates coordinates. The game decides whether to accept the move.'],
-      ['save → publish → redirect', 'The service stores the accepted change. The browser follows the redirect to display it.']
+      ['game.play(0, 2, 4)', 'The first row and third column have Java indices 0 and 2. The digit stays 4, and the game checks whether it fits.'],
+      ['save → update session → redirect', 'Once the save succeeds, the server makes the new board current. It sends the browser back to the board page to show the 4.']
     ]},
     m4: {name:'Follow a decorator', file:'Reader · delegation', rows:[
-      ['client.read()', 'A client asks its counting reader for a character.'],
-      ['wrapped.read()', 'The wrapper delegates the read to the reader it holds.'],
+      ['countingReader.read()', 'A client asks its counting reader for a character.'],
+      ['wrapped.read()', 'The counting reader asks the reader inside it for the next character.'],
       ['count = count + 1', 'When a character arrives, the wrapper counts it and returns it to the client.']
     ]}
   };
@@ -75,15 +75,14 @@
     term.append(head,output);controls.append(dots,next);container.append(meta,term,caption,controls);paint();
   }
   all('.demo').forEach(node => showDemo(node,steps[node.dataset.demo]));
-  function lab(sectionId, title) {
-    const section = document.getElementById(sectionId);
+  function lab(afterId, title) {
     const box = el('div','lab');
     box.append(el('span','lab-label','Interactive example'),el('h4','',title));
-    section.querySelector(':scope > p').after(box);
+    document.getElementById(afterId).after(box);
     return box;
   }
   function makeLoop() {
-    const box=lab('m1-methods','Follow the loop one instruction at a time');
+    const box=lab('loop-walkthrough','Follow the loop one instruction at a time');
     const listing=el('pre'); listing.append(el('code','','for (int i = 0; i < 2; i++) {\n    System.out.println(i);\n}'));
     const frames=[
       ['Initialize · i = 0','Create the counter. Its initial value is 0.'],
@@ -102,18 +101,41 @@
     status.append(output,note);ctrl.append(back,next);box.append(listing,status,ctrl);paint();
   }
   function makeDecision(){
-    const box=lab('m2-coverage','Change one condition in A || B || C');
+    const box=lab('decision-walkthrough','Change one condition in A || B || C');
     const bits=[false,false,false],ctrl=el('div','panel-controls'),status=el('p','lab-output');
     status.setAttribute('aria-live','polite');
     function paint(){
       const first=bits.indexOf(true);
       [...ctrl.children].forEach((b,i)=>{b.textContent='ABC'[i]+' = '+bits[i];b.setAttribute('aria-pressed',bits[i]);});
-      status.textContent='Decision = '+(first>=0)+'. Java evaluates '+(first===-1?'A, B, and C; none is true.':[['A','B','C'].slice(0,first+1).join(', '),' and stops at the first true value.'].join(''));
+      const evaluated=['A','B','C'].slice(0,first===-1 ? bits.length : first+1).join(', ');
+      status.textContent=first===-1
+        ? 'Decision = false. Java checks A, B, and C. All three are false.'
+        : 'Decision = true. Java checks '+evaluated+' and stops when it reaches the first true value.';
     }
     bits.forEach((_,i)=>ctrl.append(button('',()=>{bits[i]=!bits[i];paint();})));
     box.append(el('p','','Start with all three false. Switch one input to true, observe the result, then restore it before trying the next input.'),ctrl,status);paint();
   }
   makeLoop();makeDecision();
+  for (const form of all('.recap-form')) {
+    const card = form.closest('.recap-question');
+    const explanation = $('.solution', card);
+    const feedback = $('output', form);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const selected = all('input:checked', form).map(input => input.value).join('');
+      if (!selected) {
+        feedback.textContent = 'Choose an answer first.';
+        $('input', form).focus();
+        return;
+      }
+      feedback.textContent = selected === card.dataset.key ? 'Correct.' : 'Check the reasoning and try again.';
+      explanation.open = true;
+    });
+    form.addEventListener('change', () => {
+      feedback.textContent = '';
+      explanation.open = false;
+    });
+  }
   const questionIndex = new Map();
   for (const section of sections) {
     const mod=section.closest('article');
@@ -241,6 +263,9 @@
   panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();}});
   function route(initial=false) {
     let key=location.hash.slice(1)||((initial&&typeof state.last==='string')?state.last:'m1');
+    // Older bookmarks to the test review now open that module's recap index.
+    const previousReview = /^(m[12])(?:-test-review|q\d+)$/.exec(key);
+    if (previousReview) key = previousReview[1] + '-recap';
     const node=document.getElementById(key);
     const showSheet = Boolean(node && sheet.contains(node));
     sheet.hidden = !showSheet;
@@ -298,7 +323,7 @@
     if(a.hash===location.hash){e.preventDefault();route();}
   });
   let printClosed=[];
-  addEventListener('beforeprint',()=>{printClosed=questions.filter(q=>!q.open);printClosed.forEach(q=>q.open=true);});
+  addEventListener('beforeprint',()=>{printClosed=printableAnswers.filter(q=>!q.open);printClosed.forEach(q=>q.open=true);});
   addEventListener('afterprint',()=>{printClosed.forEach(q=>q.open=false);printClosed=[];});
   document.body.classList.add('enhanced');
   route(true);
