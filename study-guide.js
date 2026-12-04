@@ -262,7 +262,8 @@
   $('#query').oninput=listResults;$('#close-dialog').onclick=()=>panel.close();
   panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();}});
   function route(initial=false) {
-    let key=location.hash.slice(1)||((initial&&typeof state.last==='string')?state.last:'m1');
+    const sourceLink = document.getElementById(history.state?.glossarySource);
+    let key=location.hash.slice(1)||sourceLink?.closest('section')?.id||((initial&&typeof state.last==='string')?state.last:'m1');
     // Older bookmarks to the test review now open that module's recap index.
     const previousReview = /^(m[12])(?:-test-review|q\d+)$/.exec(key);
     if (previousReview) key = previousReview[1] + '-recap';
@@ -308,6 +309,11 @@
     document.title=(section?cleanTitle($('h3',section).textContent):mod.dataset.name)+' · CSCI 301';
     menu(false);refresh();persist();
     if(q) q.open=true;
+    if (sourceLink && target.contains(sourceLink)) {
+      sourceLink.focus({preventScroll:true});
+      sourceLink.scrollIntoView({block:'center'});
+      return;
+    }
     if(!initial||q){
       const focus=q?$('summary',q):$('h3',section||target);
       const heading=q?focus:section?$('h3',section):$('h1',target);
@@ -319,6 +325,9 @@
   document.addEventListener('click',e=>{
     const a=e.target.closest('a[href^="#"]');
     if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    if (a.classList.contains('glossary-link')) {
+      history.replaceState({...history.state, glossarySource:a.id}, '');
+    }
     if(a.hash==='#reading'){e.preventDefault();$('#reading').focus();return;}
     if(a.hash===location.hash){e.preventDefault();route();}
   });

@@ -97,6 +97,8 @@ h1 {font-size:clamp(36px,4.4vw,66px);font-weight:500;letter-spacing:-.045em;marg
 .crumbline {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .crumbline a {font:inherit}
 strong {color:#203f30}
+.glossary-link {color:var(--green);text-decoration-line:underline;text-decoration-style:dotted;text-underline-offset:.19em}
+.glossary-link:hover,.glossary-link:focus-visible {text-decoration-style:solid}
 code,pre {font-family:var(--mono)}
 code {font-size:.9em;color:#244633;background:#e9eee1;padding:.09em .25em;border-radius:4px;overflow-wrap:anywhere}
 pre {padding:18px 22px;background:#19332b;color:#ecf3da;border-radius:9px;overflow:auto;font-size:14px;line-height:1.65}
@@ -155,8 +157,9 @@ dialog::backdrop {background:#10251ec2}
 .sheet-entry {padding:8px 15px;border-top:1px solid var(--rule);font-size:15px;line-height:1.55;overflow-wrap:anywhere}
 .sheet-entry dt,.sheet-entry dd {display:inline;margin:0}
 .sheet-entry dt {font-weight:700;color:var(--green)}
-.sheet-entry:target {background:#eff4dc}
+.sheet-entry:target {background:#eff4dc;box-shadow:inset 3px 0 var(--green)}
 @media print {
+  .glossary-link {color:inherit;text-decoration:none}
   .sheet-filter,#sheet-count,.sheet-group header a {display:none}
   body.sheet-open .module[hidden] {display:none!important}
   .sheet-entry {break-inside:avoid;font-size:10pt}
