@@ -10,6 +10,7 @@
   const mobile = matchMedia('(max-width:900px)');
   const storageKey = 'csci301-final-study-v1';
   const cleanTitle = text => text.replace(/^\d+\.\s*/, '');
+  const categoryLabel = id => id === 'projects' ? 'Projects' : 'Module ' + id.slice(1);
   const steps = {
     m1: {name:'Java execution', file:'Score.java', rows:[
       ['int points = 3;', 'Java creates a whole-number variable and stores 3 in it.'],
@@ -30,6 +31,11 @@
       ['countingReader.read()', 'A client asks its counting reader for a character.'],
       ['wrapped.read()', 'The counting reader asks the reader inside it for the next character.'],
       ['count = count + 1', 'When a character arrives, the wrapper counts it and returns it to the client.']
+    ]},
+    projects: {name:'One move in Project 6', file:'SudokuController.java', rows:[
+      ['POST /sudoku/move', 'The browser submits a row, column, and digit. The controller uses the session’s Game ID to load that saved puzzle.'],
+      ['game.enterNumber(0, 2, 7)', 'For a 7 entered at visible row 1, column 3, the controller subtracts one from each position. The game checks whether 7 belongs in that square.'],
+      ['repository.update(gameId, game)', 'An accepted move is saved under this Game ID. After the redirect, the page reads the saved board again.']
     ]}
   };
   let state = {};
@@ -140,7 +146,7 @@
   for (const section of sections) {
     const mod=section.closest('article');
     const crumb=el('div','crumbline');
-    crumb.append(link('← Module '+mod.id.slice(1)+' overview',mod.id));
+    crumb.append(link('← '+categoryLabel(mod.id)+' overview',mod.id));
     section.prepend(crumb);
     const idx=lessons.indexOf(section),bar=el('div','lesson-actions');
     if(idx>=0){
@@ -149,8 +155,8 @@
       const within=lessons.filter(item=>item.parentElement===mod),pos=within.indexOf(section);
       if(pos>0)bar.append(link('← Previous',within[pos-1].id));
       const after=within[pos+1] || modules[modules.indexOf(mod)+1];
-      if(after)bar.append(link(within[pos+1]?'Next lesson →':'Next module →',after.id,'forward'));
-      else bar.append(link('Module overview →',mod.id,'forward'));
+      if(after)bar.append(link(within[pos+1]?'Next lesson →':categoryLabel(after.id)+' →',after.id,'forward'));
+      else bar.append(link(categoryLabel(mod.id)+' overview →',mod.id,'forward'));
     }else bar.append(link('Start first lesson →',lessons.find(item=>item.parentElement===mod).id,'forward'));
     section.append(bar);
     all('details.qa',section).forEach((q,i)=>{
@@ -196,6 +202,7 @@
   const sheet = $('#cheat-sheet');
   const sheetQuery = $('#sheet-query');
   const sheetModule = $('#sheet-module');
+  const projectTerms = new Set(all('#projects .glossary-link').map(anchor => anchor.hash.slice(1)));
   const sheetGroups = all('.sheet-module', sheet).map(module => {
     const groups = all('.sheet-group', module).map(group => {
       const topic = $('h3', group).textContent;
@@ -223,7 +230,8 @@
       for (const {group, rows} of groups) {
         let groupCount = 0;
         for (const {row, searchable} of rows) {
-          row.hidden = !selected || !words.every(word => searchable.includes(word));
+          const usedInProjects = sheetModule.value === 'projects' && projectTerms.has(row.id);
+          row.hidden = !(selected || usedInProjects) || !words.every(word => searchable.includes(word));
           if (!row.hidden) groupCount++;
         }
         group.hidden = groupCount === 0;
@@ -232,7 +240,7 @@
       module.hidden = moduleCount === 0;
       count += moduleCount;
     }
-    $('#sheet-count').textContent = count ? count + (count === 1 ? ' entry' : ' entries') : 'No matching terms. Try another spelling or choose All modules.';
+    $('#sheet-count').textContent = count ? count + (count === 1 ? ' entry' : ' entries') : 'No matching terms. Try another spelling or choose All categories.';
   }
   sheetQuery.addEventListener('input', filterSheet);
   sheetModule.addEventListener('change', filterSheet);
@@ -247,7 +255,7 @@
     }
     const results=$('#results');results.replaceChildren();
     for(const v of matches){
-      const a=link('',v.id);a.append(el('small','','Module '+v.module.slice(1)+' · '+(v.term?'Cheat sheet':v.question?'Practice question':'Lesson')),document.createTextNode(v.title));
+      const a=link('',v.id);a.append(el('small','',categoryLabel(v.module)+' · '+(v.term?'Cheat sheet':v.question?'Practice question':'Lesson')),document.createTextNode(v.title));
       a.addEventListener('click',()=>panel.close());results.append(a);
     }
     if(!matches.length)results.append(el('p','',panelMode==='saved'?'Open a practice answer and choose “Save for review” to keep it here.':'No matches. Try a shorter term such as “heap” or “coverage”.'));
@@ -282,7 +290,11 @@
       refresh();
       persist();
       const term = node.closest('.sheet-entry');
-      if (term && term.hidden) {
+      if (node.id === 'project-glossary') {
+        sheetQuery.value = '';
+        sheetModule.value = 'projects';
+        filterSheet();
+      } else if (term && term.hidden) {
         sheetQuery.value = '';
         sheetModule.value = '';
         filterSheet();

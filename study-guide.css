@@ -99,6 +99,8 @@ h1 {font-size:clamp(36px,4.4vw,66px);font-weight:500;letter-spacing:-.045em;marg
 strong {color:#203f30}
 .glossary-link {color:var(--green);text-decoration-line:underline;text-decoration-style:dotted;text-underline-offset:.19em}
 .glossary-link:hover,.glossary-link:focus-visible {text-decoration-style:solid}
+#projects .glossary-link {font-weight:650}
+#projects .lesson-row .row-num {white-space:nowrap}
 code,pre {font-family:var(--mono)}
 code {font-size:.9em;color:#244633;background:#e9eee1;padding:.09em .25em;border-radius:4px;overflow-wrap:anywhere}
 pre {padding:18px 22px;background:#19332b;color:#ecf3da;border-radius:9px;overflow:auto;font-size:14px;line-height:1.65}
