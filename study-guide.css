@@ -140,9 +140,9 @@ dialog::backdrop {background:#10251ec2}
 @media print{#rail,.top,.skip,.tools,.lesson-actions,.save,.demo,.actions,.lab,.crumbline,.lesson-grid,#picker,#shade,.outline-heading{display:none!important}.workspace{margin:0}main{padding:0}.module[hidden],.module>section[hidden],.overview[hidden]{display:block!important}.module>section{max-width:none}.feature{display:block}.feature-copy{padding:8px}.module+.module{break-before:page}body{background:white;font:11pt/1.4 Georgia,serif}h3,h4,summary{break-after:avoid}pre,.qa,tr{break-inside:avoid}.tablebox{overflow:visible}}
 
 /* Course reference */
-#sheet-link {display:flex;align-items:center;gap:12px;padding:8px 10px;color:#eef4ec;font-size:14px;border-radius:6px;text-decoration:none}
-#sheet-link span {font-size:21px;line-height:1}
-#sheet-link:hover,#sheet-link[aria-current] {background:#294a3c}
+.study-tool-link {display:flex;align-items:center;gap:12px;padding:8px 10px;color:#eef4ec;font-size:14px;border-radius:6px;text-decoration:none}
+.study-tool-link span {font-size:21px;line-height:1}
+.study-tool-link:hover,.study-tool-link[aria-current] {background:#294a3c}
 #cheat-sheet {max-width:91ch;margin:auto}
 .sheet-filter {display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;background:#edf2e4;border:1px solid var(--rule);border-radius:10px;padding:16px}
 .sheet-filter label {display:grid;gap:4px;flex:1 1 175px;color:var(--quiet);font-size:13px;font-weight:650}
@@ -182,3 +182,40 @@ dialog::backdrop {background:#10251ec2}
 .recap-submit {display:none}
 .enhanced .recap-submit {display:inline-flex}
 @media print {.recap-feedback {display:none}}
+
+/* Full-length practice exams */
+#practice-finals {max-width:94ch;margin:auto}
+.exam-card-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin:24px 0}
+.exam-card,.exam-results,.exam-question {background:var(--card);border:1px solid var(--rule);border-radius:10px}
+.exam-card {display:flex;flex-direction:column;align-items:flex-start;padding:18px;gap:10px}
+.exam-card h2,.exam-card p {margin:0}
+.exam-card h2 a {text-decoration:none}
+.exam-card small {margin-top:auto;color:var(--quiet)}
+.exam-card-status:empty {display:none}
+.exam-intro,.exam-help {max-width:78ch}
+.exam-title {font-size:clamp(32px,4vw,52px);margin:16px 0}
+.exam-tracker,.exam-footer {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:24px 0}
+.exam-tracker>div {flex:1;min-width:135px}
+.exam-tracker progress {max-width:280px}
+.exam-results {padding:18px 20px;margin:20px 0;background:#eff4e7}
+.exam-results h3,.exam-score {margin:0 0 8px}
+.exam-results small {display:block;margin-top:6px}
+.exam-breakdown {display:flex;flex-wrap:wrap;gap:8px 20px;list-style:none;padding:0}
+.exam-question {min-width:0;margin:24px 0;padding:10px 16px 16px}
+.exam-question legend {box-sizing:border-box;max-width:100%;padding:6px 8px;background:var(--paper);border-radius:5px;font-weight:650;line-height:1.5}
+.exam-number {display:block;text-transform:uppercase;letter-spacing:.065em;font:600 12px/1.65 var(--mono);color:var(--quiet)}
+.exam-instruction,.exam-card-status {font-size:14px;color:var(--quiet)}
+.exam-instruction {margin:6px 0}
+.exam-options {display:grid;gap:6px}
+.exam-options label {display:flex;gap:10px;align-items:baseline;border:1px solid var(--rule);border-radius:6px;padding:8px 12px;cursor:pointer;line-height:1.45;overflow-wrap:anywhere}
+.exam-options input {flex:none;accent-color:var(--green)}
+.exam-options label:has(:checked) {background:#eef4e6;border-color:var(--green)}
+.exam-options label.exam-correct {background:#e1efdf;border-color:#668964}
+.exam-options label.exam-wrong {background:#f9e9e3;border-color:#ae7466}
+.exam-explanation {margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)}
+.exam-verdict {font-size:18px;margin:0}
+@media print {
+  body.exam-open .module[hidden] {display:none!important}
+  .exam-footer,.exam-tracker,.exam-retake,.exam-results small,.exam-back {display:none}
+  .exam-question {break-inside:avoid}
+}

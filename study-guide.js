@@ -269,6 +269,76 @@
   all('[data-panel]').forEach(b=>b.onclick=()=>openPanel(b.dataset.panel));
   $('#query').oninput=listResults;$('#close-dialog').onclick=()=>panel.close();
   panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();}});
+  const finals = $('#practice-finals');
+  const examIndex = $('.exam-index', finals);
+  const exams = all('.practice-exam', finals);
+  for (const exam of exams) {
+    const form = $('form', exam);
+    const questions = all('.exam-question', form);
+    const results = $('.exam-results', form);
+    const jump = $('.exam-jump', form);
+    const storage = 'csci301-finals-v1-' + exam.id;
+    let draft = {};
+    try { draft = JSON.parse(localStorage.getItem(storage)) || {}; } catch {}
+    let graded = draft.graded === true;
+    const chosen = q => all('input:checked', q).map(input => input.value).join('');
+    for (const q of questions) {
+      const savedAnswer = draft.answers?.[q.id];
+      for (const input of all('input', q)) input.checked = typeof savedAnswer === 'string' && savedAnswer.includes(input.value);
+    }
+    function saveExam() {
+      const answers = Object.fromEntries(questions.map(q => [q.id, chosen(q)]));
+      try { localStorage.setItem(storage, JSON.stringify({graded, answers})); } catch {}
+    }
+    function paintExam() {
+      const answered = questions.filter(q => chosen(q)).length;
+      const correct = questions.filter(q => chosen(q) === q.dataset.key);
+      $('.exam-count', form).textContent = answered+' of '+questions.length+' answered';
+      $('progress', form).value = answered;
+      $('.exam-grade', form).hidden = graded;
+      $('.exam-see-results', form).hidden = !graded;
+      results.hidden = !graded;
+      jump.textContent = graded ? 'First missed question ↓' : 'First unanswered ↓';
+      jump.disabled = (graded ? correct.length : answered) === questions.length;
+      $('.exam-card-status[data-for="'+exam.id+'"]').textContent = graded ? 'Scored · '+correct.length+'/'+questions.length : answered ? 'In progress · '+answered+'/'+questions.length : '';
+      if (graded) {
+        $('.exam-score', results).textContent = correct.length+' / '+questions.length+' correct ('+Math.round(100*correct.length/questions.length)+'%)';
+        const breakdown = $('.exam-breakdown', results);
+        breakdown.replaceChildren();
+        for (const mod of ['m1','m2','m3','m4']) {
+          breakdown.append(el('li','',categoryLabel(mod)+' · '+correct.filter(q=>q.dataset.module===mod).length+'/'+questions.filter(q=>q.dataset.module===mod).length));
+        }
+      }
+      for (const q of questions) {
+        const answer = chosen(q), key = q.dataset.key;
+        $('.exam-explanation',q).hidden = !graded;
+        if (graded) {
+          const verdict = answer === key ? 'Correct' : answer ? 'Incorrect' : 'Unanswered';
+          $('.exam-verdict',q).textContent = verdict+' · Answer '+key.split('').join(', ');
+        }
+        for (const input of all('input',q)) {
+          input.disabled = graded;
+          input.closest('label').classList.toggle('exam-correct', graded && key.includes(input.value));
+          input.closest('label').classList.toggle('exam-wrong', graded && input.checked && !key.includes(input.value));
+        }
+      }
+    }
+    form.addEventListener('change',()=>{saveExam();paintExam();});
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      graded=true;saveExam();paintExam();results.focus();results.scrollIntoView({block:'start'});
+    });
+    jump.addEventListener('click',()=>{
+      const q=questions.find(row=>graded ? chosen(row)!==row.dataset.key : !chosen(row));
+      if(q){q.tabIndex=-1;q.focus();q.scrollIntoView({block:'start'});}
+    });
+    $('.exam-see-results',form).onclick=()=>{results.focus();results.scrollIntoView({block:'start'});};
+    $('.exam-retake',form).onclick=()=>{
+      form.reset();graded=false;saveExam();paintExam();
+      $('.exam-title',exam).focus();
+    };
+    paintExam();
+  }
   function route(initial=false) {
     const sourceLink = document.getElementById(history.state?.glossarySource);
     let key=location.hash.slice(1)||sourceLink?.closest('section')?.id||((initial&&typeof state.last==='string')?state.last:'m1');
@@ -279,6 +349,24 @@
     const showSheet = Boolean(node && sheet.contains(node));
     sheet.hidden = !showSheet;
     document.body.classList.toggle('sheet-open', showSheet);
+    const showFinals = Boolean(node && finals.contains(node));
+    finals.hidden = !showFinals;
+    document.body.classList.toggle('exam-open', showFinals);
+    $('#finals-link').removeAttribute('aria-current');
+    if (showFinals) {
+      const active = node.closest('.practice-exam');
+      exams.forEach(exam => exam.hidden = exam !== active);
+      examIndex.hidden = Boolean(active);
+      modules.forEach(module => module.hidden = true);
+      all('.module-link, #sheet-link').forEach(a => a.removeAttribute('aria-current'));
+      $('#finals-link').setAttribute('aria-current','page');
+      const title = active ? $('.exam-title',active) : $('h1',examIndex);
+      $('#crumb').textContent = title.textContent;
+      document.title = title.textContent+' · CSCI 301';
+      current = active ? active.id : finals.id;
+      menu(false);refresh();persist();title.focus({preventScroll:true});window.scrollTo(0,0);
+      return;
+    }
     if (showSheet) {
       $('#sheet-link').setAttribute('aria-current', 'page');
       modules.forEach(module => module.hidden = true);
